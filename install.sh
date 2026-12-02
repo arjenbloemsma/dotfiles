@@ -847,12 +847,17 @@ setup_default_browser() {
         return 0
     fi
 
-    if [[ "$(xdg-settings get default-web-browser 2>/dev/null)" == "$desktop" ]]; then
+    # Omarchy sets $BROWSER, which xdg-settings refuses to set through. Its
+    # Hyprland list also answers every read with omarchy-browser.desktop, and
+    # xdg-settings reads back what it set. Without a desktop it sees only
+    # mimeapps.list, where the browser itself is kept.
+    local xdg=(env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings)
+
+    if [[ "$("${xdg[@]}" get default-web-browser 2>/dev/null)" == "$desktop" ]]; then
         echo -e "${GREEN}✓${NC} Brave Origin is the default browser"
     else
         print_action "set Brave Origin as the default browser" true
-        # Omarchy sets $BROWSER, and xdg-settings refuses to set while it is set
-        execute env -u BROWSER xdg-settings set default-web-browser "$desktop"
+        execute "${xdg[@]}" set default-web-browser "$desktop"
     fi
 
     echo ""
