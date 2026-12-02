@@ -22,6 +22,8 @@ NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONF_FILE="$SCRIPT_DIR/notes-mesh.conf.local"
+
+source "$SCRIPT_DIR/lib/os.sh"
 VAULT_ITEM="notes-mesh-peers"
 VAULT_DIR="$HOME/notes-vault"
 
@@ -31,17 +33,6 @@ NOTES_FOLDER_LABEL="notes-vault"
 NOTES_MESH_PEERS=()
 # SSH target of the hub, for the steps printed at the end
 NOTES_MESH_HUB=""
-
-detect_os() {
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        echo "macos"
-    elif [[ -f /etc/os-release ]]; then
-        . /etc/os-release
-        echo "${ID,,}"
-    else
-        echo "unknown"
-    fi
-}
 
 # Verify a package manager binary is present and runnable. Exits on failure.
 check_pkg_manager() {

@@ -26,6 +26,7 @@ VERBOSE=false
 
 source "$DOTFILES_DIR/scripts/lib/stow-packages.sh"
 source "$DOTFILES_DIR/scripts/lib/download.sh"
+source "$DOTFILES_DIR/scripts/lib/os.sh"
 
 # CLI tools to install via brew (cross-platform)
 INSTALL=(
@@ -130,18 +131,6 @@ print_action() {
         else
             echo -e "${BLUE}→${NC} $message"
         fi
-    fi
-}
-
-# Detect OS
-detect_os() {
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        echo "macos"
-    elif [[ -f /etc/os-release ]]; then
-        . /etc/os-release
-        echo "${ID,,}"
-    else
-        echo "unknown"
     fi
 }
 

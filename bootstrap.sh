@@ -31,17 +31,14 @@ OMARCHY_REMOVE=(docker docker-buildx docker-compose ufw-docker obsidian)
 # Omarchy web apps that hosts don't keep
 OMARCHY_REMOVE_WEBAPPS=("Discord" "Google Contacts" "Google Maps" "Google Messages" "Google Photos")
 
-# Detect OS and package manager
-detect_os() {
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        echo "macos"
-    elif [[ -f /etc/os-release ]]; then
-        . /etc/os-release
-        echo "${ID,,}"
-    else
-        echo "unknown"
-    fi
-}
+# detect_os lives in scripts/lib/os.sh. On a first run the repo is not cloned
+# yet, so fetch that one file from the same repo the one-liner comes from.
+OS_LIB_URL="https://raw.githubusercontent.com/arjenbloemsma/dotfiles/trunk/scripts/lib/os.sh"
+if [[ -f "$DOTFILES_DIR/scripts/lib/os.sh" ]]; then
+    source "$DOTFILES_DIR/scripts/lib/os.sh"
+else
+    source <(curl -fsSL "$OS_LIB_URL")
+fi
 
 # Install prerequisites based on OS
 install_prerequisites() {
