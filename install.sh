@@ -797,7 +797,6 @@ setup_ssh_key() {
         echo -e "${GREEN}✓${NC} SSH key exists: $(awk '{print $NF}' "$key.pub")"
     else
         print_action "create the SSH key arjen@$(hostname -s)" true
-        execute mkdir -p -m 700 "$HOME/.ssh"
         execute ssh-keygen -q -t ed25519 -N "" -C "arjen@$(hostname -s)" -f "$key"
     fi
 
@@ -983,6 +982,9 @@ install_packages() {
     # Without it, stow links the whole folder into this repo, and every binary
     # installed there later (bw, starship, devpod) lands in the repo.
     [[ "$DRY_RUN" == true ]] || mkdir -p "$HOME/.local/bin"
+
+    # The same for ~/.ssh, which holds the private keys.
+    [[ "$DRY_RUN" == true ]] || mkdir -p -m 700 "$HOME/.ssh"
 
     local -a all_packages=("${STOW_PACKAGES[@]}")
     append_os_packages all_packages

@@ -34,8 +34,10 @@ STOW_PACKAGES_SWAY=(
 )
 
 # Only stowed on Omarchy. Holds the Hyprland keybinding and input overrides that load
-# after Omarchy's defaults, and the screensaver branding.
+# after Omarchy's defaults, the screensaver branding, and the ssh alias herdr
+# uses to attach to the DA from this main driver.
 STOW_PACKAGES_OMARCHY=(
+    "ssh"
     "hypr"
     "omarchy"
 )
