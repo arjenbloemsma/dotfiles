@@ -924,8 +924,23 @@ install_package() {
         return
     fi
 
+    # Omarchy themes nvim itself (lua/plugins/theme.lua follows the desktop
+    # theme), so the repo's fixed colorscheme stays out there.
+    local -a stow_args=()
+    if [[ "$package" == "nvim" && "$(detect_os)" == "omarchy" ]]; then
+        stow_args+=(--ignore='colorscheme\.lua')
+        local colorscheme="$HOME/.config/nvim/lua/plugins/colorscheme.lua"
+        if [[ -L "$colorscheme" && "$(readlink "$colorscheme")" == *"$(basename "$DOTFILES_DIR")/"* ]]; then
+            if [[ "$DRY_RUN" == true ]]; then
+                echo -e "${BLUE}→${NC} Would remove ${colorscheme/#"$HOME"/"~"}"
+            else
+                rm "$colorscheme"
+            fi
+        fi
+    fi
+
     if [[ "$DRY_RUN" == false ]]; then
-        stow --target="$HOME" --restow "$package"
+        stow --target="$HOME" --restow "${stow_args[@]}" "$package"
         echo -e "${GREEN}✓${NC} $package"
     else
         echo -e "${BLUE}→${NC} Would install: $package"
