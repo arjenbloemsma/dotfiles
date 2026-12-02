@@ -786,6 +786,24 @@ start_proton_vpn() {
     echo ""
 }
 
+# One SSH key per device, named id_ed25519 and commented arjen@<hostname>. It
+# has no passphrase, like the other cattle machines. The public key still has
+# to be added to the authorized_keys of every machine this device should reach.
+setup_ssh_key() {
+    echo "Checking SSH key..."
+
+    local key="$HOME/.ssh/id_ed25519"
+    if [[ -f "$key" ]]; then
+        echo -e "${GREEN}✓${NC} SSH key exists: $(awk '{print $NF}' "$key.pub")"
+    else
+        print_action "create the SSH key arjen@$(hostname -s)" true
+        execute mkdir -p -m 700 "$HOME/.ssh"
+        execute ssh-keygen -q -t ed25519 -N "" -C "arjen@$(hostname -s)" -f "$key"
+    fi
+
+    echo ""
+}
+
 # Dark mode for GTK4 and libadwaita apps, which read this through the desktop
 # portal. GTK3 apps read the stowed gtk-3.0/settings.ini instead.
 # Fedora only. Omarchy's theme switcher sets these itself.
@@ -1100,6 +1118,7 @@ main() {
     setup_network_access
     # After the vault login, so the identity can be checked against the vault
     setup_git_config
+    setup_ssh_key
     setup_dark_mode
     setup_default_browser
     setup_drive_link
