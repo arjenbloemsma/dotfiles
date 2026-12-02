@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Lock the vault and stop the local `bw serve`.
+URL=http://localhost:8087
+
+curl -s -X POST "$URL/lock" >/dev/null 2>&1 || true
+pkill -f '^bw serve --port 8087' || true
+echo locked

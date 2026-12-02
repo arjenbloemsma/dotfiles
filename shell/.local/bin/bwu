@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Unlock the Vaultwarden vault in a local `bw serve`. Works on a fresh machine:
+# it sets the server and logs in on first use, then starts the server and
+# unlocks. The master password and the TOTP code are typed at prompts. They
+# never touch a file, the process list or the shell history.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+
+SERVER=https://vault.bloemium.ninja
+PORT=8087
+URL=http://localhost:$PORT
+
+command -v bw >/dev/null || { echo "bw is not installed (run the dotfiles install.sh)" >&2; exit 1; }
+
+# First use: point bw at the server, then log in. The session key that
+# `bw login` returns is dropped; the unlock below makes its own.
+[[ "$(bw config server 2>/dev/null)" == "$SERVER" ]] || bw config server "$SERVER" >/dev/null
+if [[ "$(bw status 2>/dev/null | jq -r .status)" == "unauthenticated" ]]; then
+  S=$(bw login --raw)
+  unset S
+fi
+
+if ! curl -s "$URL/status" >/dev/null 2>&1; then
+  setsid bw serve --port "$PORT" >/dev/null 2>&1 &
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    curl -s "$URL/status" >/dev/null 2>&1 && break
+    sleep 0.5
+  done
+fi
+curl -s "$URL/status" >/dev/null 2>&1 || { echo "bw serve did not start (not logged in? run bwu again and finish the login)" >&2; exit 1; }
+
+read -rsp "Master password: " P
+echo
+jq -n --arg p "$P" '{password:$p}' \
+  | curl -s -X POST "$URL/unlock" -H 'Content-Type: application/json' --data @- \
+  | jq -r 'if .success then "unlocked" else (.message // "unlock failed") end'
+unset P

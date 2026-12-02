@@ -951,6 +951,11 @@ install_packages() {
     cd "$DOTFILES_DIR"
     prepare_claude_dirs
 
+    # Stow links single files into ~/.local/bin only when it is a real folder.
+    # Without it, stow links the whole folder into this repo, and every binary
+    # installed there later (bw, starship, devpod) lands in the repo.
+    [[ "$DRY_RUN" == true ]] || mkdir -p "$HOME/.local/bin"
+
     local -a all_packages=("${STOW_PACKAGES[@]}")
     append_os_packages all_packages
 
