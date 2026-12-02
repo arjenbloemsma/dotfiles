@@ -833,7 +833,8 @@ setup_default_browser() {
         echo -e "${GREEN}✓${NC} Brave Origin is the default browser"
     else
         print_action "set Brave Origin as the default browser" true
-        execute xdg-settings set default-web-browser "$desktop"
+        # Omarchy sets $BROWSER, and xdg-settings refuses to set while it is set
+        execute env -u BROWSER xdg-settings set default-web-browser "$desktop"
     fi
 
     echo ""
