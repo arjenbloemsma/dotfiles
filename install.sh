@@ -1091,13 +1091,20 @@ print_completion() {
     fi
 
     echo "Next steps:"
-    echo "  1. Restart your shell or run: source $rc_file"
-    echo "  2. Install tmux plugins: prefix + I (in tmux)"
+    local step=0
+    echo "  $((++step)). Restart your shell or run: source $rc_file"
+    echo "  $((++step)). Install tmux plugins: prefix + I (in tmux)"
     if command -v tailscale >/dev/null 2>&1 && ! tailscale status >/dev/null 2>&1; then
-        echo "  3. Sign into tailnet: sudo tailscale up"
+        echo "  $((++step)). Sign into tailnet: sudo tailscale up"
     fi
     if [[ "$(detect_os)" == "macos" ]] && ! command -v ghostty >/dev/null 2>&1; then
-        echo "  4. Set terminal font to 'JetBrainsMono Nerd Font' for icon support"
+        echo "  $((++step)). Set terminal font to 'JetBrainsMono Nerd Font' for icon support"
+    fi
+    # The ssh alias comes with the Omarchy packages. Herdr cannot add the
+    # machine itself, because the alias needs this machine's key on the host.
+    if [[ "$(detect_os)" == "omarchy" ]] && command -v herdr >/dev/null 2>&1 \
+        && ! herdr machine list 2>/dev/null | grep -qw akira; then
+        echo "  $((++step)). Attach herdr to the agent's pod: herdr machine add akira --label akira"
     fi
 }
 
