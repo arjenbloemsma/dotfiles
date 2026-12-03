@@ -100,10 +100,11 @@ install_prerequisites() {
         omarchy)
             # --needed skips what Omarchy already ships
             sudo pacman -S --needed --noconfirm "${HOST_PACKAGES[@]}" "${OMARCHY_PACKAGES[@]}"
-            # No official pacman package for Brave Origin, so it comes from the AUR
+            # Brave Origin comes from the AUR. Omarchy's installer adds the
+            # package and the policy that lets Brave follow the theme.
             if ! pacman -Q "$BRAVE_AUR_PACKAGE" >/dev/null 2>&1; then
-                echo -e "${YELLOW}→${NC} Installing Brave Origin from the AUR..."
-                yay -S --needed --noconfirm "$BRAVE_AUR_PACKAGE"
+                echo -e "${YELLOW}→${NC} Installing Brave Origin through Omarchy..."
+                omarchy-install-browser brave-origin
             fi
             ;;
         *)
