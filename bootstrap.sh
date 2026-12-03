@@ -29,7 +29,7 @@ BRAVE_AUR_PACKAGE="brave-origin-bin"
 OMARCHY_REMOVE=(docker docker-buildx docker-compose ufw-docker obsidian chromium)
 
 # Omarchy web apps that hosts don't keep
-OMARCHY_REMOVE_WEBAPPS=("Discord" "Google Contacts" "Google Maps" "Google Messages" "Google Photos" "HEY" "Basecamp")
+OMARCHY_REMOVE_WEBAPPS=("Discord" "Google Contacts" "Google Maps" "Google Messages" "Google Photos" "HEY" "Basecamp" "WhatsApp" "X")
 
 # detect_os lives in scripts/lib/os.sh. On a first run the repo is not cloned
 # yet, so fetch that one file from the same repo the one-liner comes from.
