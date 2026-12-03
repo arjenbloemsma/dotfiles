@@ -668,8 +668,17 @@ join_tailnet() {
     fi
 
     # Only online counts: a node deleted in the admin console still reports
-    # a working status
-    if "${tailscale[@]}" status --json --peers=false 2>/dev/null | grep -q '"Online": true'; then
+    # a working status. A node that just started needs a few seconds to get there.
+    local online=false
+    for _ in {1..10}; do
+        if "${tailscale[@]}" status --json --peers=false 2>/dev/null | grep -q '"Online": true'; then
+            online=true
+            break
+        fi
+        sleep 2
+    done
+
+    if [[ "$online" == true ]]; then
         echo -e "${GREEN}✓${NC} on the tailnet"
     else
         echo -e "${YELLOW}→${NC} joining the tailnet, open the printed URL to log in"
