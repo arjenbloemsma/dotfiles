@@ -26,10 +26,10 @@ BRAVE_REPO_FILE="/etc/yum.repos.d/brave-browser.repo"
 BRAVE_AUR_PACKAGE="brave-origin-bin"
 
 # Omarchy defaults that hosts don't keep
-OMARCHY_REMOVE=(docker docker-buildx docker-compose ufw-docker obsidian)
+OMARCHY_REMOVE=(docker docker-buildx docker-compose ufw-docker obsidian chromium)
 
 # Omarchy web apps that hosts don't keep
-OMARCHY_REMOVE_WEBAPPS=("Discord" "Google Contacts" "Google Maps" "Google Messages" "Google Photos")
+OMARCHY_REMOVE_WEBAPPS=("Discord" "Google Contacts" "Google Maps" "Google Messages" "Google Photos" "HEY" "Basecamp")
 
 # detect_os lives in scripts/lib/os.sh. On a first run the repo is not cloned
 # yet, so fetch that one file from the same repo the one-liner comes from.
