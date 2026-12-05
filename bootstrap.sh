@@ -10,6 +10,8 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 # Configuration
+# The clone goes over HTTPS, because a fresh machine has no GitHub key yet.
+# install.sh switches origin to SSH once GitHub accepts this machine's key.
 DOTFILES_REPO="https://github.com/arjenbloemsma/dotfiles.git"
 DOTFILES_DIR="$HOME/dotfiles"
 

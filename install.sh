@@ -24,6 +24,9 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DRY_RUN=false
 VERBOSE=false
 
+# The GitHub repo this clone comes from, as owner/name
+DOTFILES_GITHUB_REPO="arjenbloemsma/dotfiles"
+
 source "$DOTFILES_DIR/scripts/lib/stow-packages.sh"
 source "$DOTFILES_DIR/scripts/lib/download.sh"
 source "$DOTFILES_DIR/scripts/lib/os.sh"
@@ -841,6 +844,74 @@ setup_ssh_key() {
     echo ""
 }
 
+# Push this clone over SSH. bootstrap.sh clones over HTTPS, which cannot push.
+# GitHub gets its own key per device, id_ed25519_github, made like the device
+# key above. The key is wired through core.sshCommand of this clone only, so
+# no global git or ssh config changes. Adding the public key to GitHub stays a
+# manual step: origin switches on the first run after GitHub accepts the key.
+setup_dotfiles_remote() {
+    echo "Checking dotfiles remote..."
+
+    local key="$HOME/.ssh/id_ed25519_github"
+    local ssh_url="git@github.com:$DOTFILES_GITHUB_REPO.git"
+    local ssh_command="ssh -i ~/.ssh/id_ed25519_github -o IdentitiesOnly=yes"
+    local keys_page="https://github.com/settings/keys"
+
+    local origin current_command
+    origin=$(git -C "$DOTFILES_DIR" config --local --get remote.origin.url 2>/dev/null || true)
+    current_command=$(git -C "$DOTFILES_DIR" config --local --get core.sshCommand 2>/dev/null || true)
+
+    case "$origin" in
+        "$ssh_url"|"${ssh_url%.git}") ;;
+        "https://github.com/$DOTFILES_GITHUB_REPO"|"https://github.com/$DOTFILES_GITHUB_REPO.git") ;;
+        "ssh://git@github.com/$DOTFILES_GITHUB_REPO"|"ssh://git@github.com/$DOTFILES_GITHUB_REPO.git") ;;
+        *)
+            echo -e "${YELLOW}→${NC} origin is ${origin:-not set}, not the dotfiles GitHub repo, skipped"
+            echo ""
+            return 0
+            ;;
+    esac
+
+    if [[ -n "$current_command" && "$current_command" != "$ssh_command" ]]; then
+        echo -e "${YELLOW}→${NC} this clone has its own core.sshCommand ($current_command), skipped"
+        echo ""
+        return 0
+    fi
+
+    if [[ "$origin" == "$ssh_url" && "$current_command" == "$ssh_command" && -f "$key" ]]; then
+        echo -e "${GREEN}✓${NC} origin already uses SSH with the GitHub key, nothing to change"
+        echo ""
+        return 0
+    fi
+
+    if [[ ! -f "$key" ]]; then
+        print_action "create the GitHub SSH key arjen@$(hostname -s)" true
+        execute ssh-keygen -q -t ed25519 -N "" -C "arjen@$(hostname -s)" -f "$key"
+    fi
+
+    if [[ "$DRY_RUN" == true ]]; then
+        echo -e "${BLUE}→${NC} Would ask GitHub whether it accepts $key"
+        echo -e "${BLUE}→${NC} Would set origin to $ssh_url and core.sshCommand of this clone, if it does"
+        echo ""
+        return 0
+    fi
+
+    # BatchMode never prompts, accept-new takes GitHub's host key on first contact
+    local probe="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10"
+    if GIT_SSH_COMMAND="$probe" git ls-remote "$ssh_url" HEAD >/dev/null 2>&1; then
+        git -C "$DOTFILES_DIR" config --local core.sshCommand "$ssh_command"
+        git -C "$DOTFILES_DIR" remote set-url origin "$ssh_url"
+        echo -e "${GREEN}✓${NC} origin set to $ssh_url, using the GitHub key"
+    else
+        echo -e "${YELLOW}⚠${NC} GitHub does not accept this key yet, origin stays $origin"
+        echo "    Public key:"
+        echo "    $(cat "$key.pub")"
+        echo "    Add it at $keys_page, then re-run ./install.sh"
+    fi
+
+    echo ""
+}
+
 # Dark mode for GTK4 and libadwaita apps, which read this through the desktop
 # portal. GTK3 apps read the stowed gtk-3.0/settings.ini instead.
 # Fedora only. Omarchy's theme switcher sets these itself.
@@ -1217,6 +1288,7 @@ main() {
     # After the vault login, so the identity can be checked against the vault
     setup_git_config
     setup_ssh_key
+    setup_dotfiles_remote
     setup_dark_mode
     setup_default_browser
     setup_drive_link
