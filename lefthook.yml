@@ -1,0 +1,15 @@
+# Secret scanning with gitleaks. install.sh installs both tools and runs
+# `lefthook install` for this clone.
+
+# A commit or push fails when lefthook itself is missing
+assert_lefthook_installed: true
+
+pre-commit:
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner -v
+
+pre-push:
+  commands:
+    gitleaks:
+      run: gitleaks git --redact --no-banner -v .

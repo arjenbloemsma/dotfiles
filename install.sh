@@ -39,9 +39,11 @@ INSTALL=(
     "flyctl"
     "fnm"
     "fzf"
+    "gitleaks"
     "herdr"
     "httpie"
     "jq"
+    "lefthook"
     "nvim"
     "pandoc"
     "podman"
@@ -182,6 +184,31 @@ install_bw() {
         bw "$HOME/.local/bin"
 }
 
+# gitleaks and lefthook as binaries in ~/.local/bin, for hosts without brew.
+# The hooks of this repo need both (see setup_secret_scan_hooks).
+install_secret_scan_tools() {
+    local arch version
+    arch="$(uname -m)"
+    # Git runs the hooks with the shell's PATH; make sure this run has it too
+    [[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || export PATH="$HOME/.local/bin:$PATH"
+    if ! command -v gitleaks >/dev/null 2>&1; then
+        echo "Installing gitleaks to ~/.local/bin..."
+        version="$(latest_release_version gitleaks/gitleaks)"
+        local gitleaks_arch="x64"
+        [[ "$arch" == "aarch64" ]] && gitleaks_arch="arm64"
+        download_tarred_binary \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_${gitleaks_arch}.tar.gz" \
+            gitleaks "$HOME/.local/bin"
+    fi
+    if ! command -v lefthook >/dev/null 2>&1; then
+        echo "Installing lefthook to ~/.local/bin..."
+        version="$(latest_release_version evilmartians/lefthook)"
+        download_binary \
+            "https://github.com/evilmartians/lefthook/releases/download/v${version}/lefthook_${version}_Linux_${arch}" \
+            "$HOME/.local/bin/lefthook"
+    fi
+}
+
 # Provision a Fedora Atomic host for the devpod-based workflow.
 # Host stays minimal: host packages (tmux, stow, syncthing) come from
 # rpm-ostree layering in bootstrap.sh; user-space host tools that
@@ -190,7 +217,7 @@ install_bw() {
 # repo's .devcontainer/ and run via `devpod up <repo>`.
 setup_fedora_atomic_host() {
     if [[ "$DRY_RUN" == true ]]; then
-        echo -e "${BLUE}→${NC} Would install starship, devpod, bw and docker-compose, enable podman and tailscaled, set the time servers, and power off at 5% battery"
+        echo -e "${BLUE}→${NC} Would install starship, devpod, bw, gitleaks, lefthook and docker-compose, enable podman and tailscaled, set the time servers, and power off at 5% battery"
         echo ""
         return
     fi
@@ -216,6 +243,7 @@ setup_fedora_atomic_host() {
             "$HOME/.local/bin/devpod"
     fi
     install_bw
+    install_secret_scan_tools
     # docker-compose v2. `podman compose` looks in ~/.docker/cli-plugins/
     # and delegates to whatever it finds there. Needed because devpod
     # calls `compose ls`, which podman-compose v1 doesn't support.
@@ -253,11 +281,12 @@ setup_fedora_atomic_host() {
 # host packages come from pacman in bootstrap.sh.
 setup_omarchy_host() {
     if [[ "$DRY_RUN" == true ]]; then
-        echo -e "${BLUE}→${NC} Would install bw, enable sshd and tailscaled, set the time servers, hibernate after lid close, and power off at 5% battery"
+        echo -e "${BLUE}→${NC} Would install bw, gitleaks and lefthook, enable sshd and tailscaled, set the time servers, hibernate after lid close, and power off at 5% battery"
         echo ""
         return
     fi
     install_bw
+    install_secret_scan_tools
     sudo systemctl enable --now sshd >/dev/null
     sudo systemctl enable --now tailscaled >/dev/null
     "$DOTFILES_DIR/scripts/setup-time-sync.sh"
@@ -899,6 +928,36 @@ setup_drive_link() {
     echo ""
 }
 
+# Scan every commit and push of this repo for secrets. lefthook runs gitleaks
+# from the git hooks (lefthook.yml, .gitleaks.toml). The tools come from brew,
+# or from install_secret_scan_tools on Fedora Atomic and Omarchy. A missing
+# tool stops the install, because the hooks cannot scan without it.
+setup_secret_scan_hooks() {
+    echo "Checking secret scan hooks..."
+
+    if [[ "$DRY_RUN" == true ]]; then
+        echo -e "${BLUE}→${NC} Would install the git hooks of this repo with lefthook"
+        echo ""
+        return
+    fi
+
+    local tool
+    for tool in gitleaks lefthook; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            echo -e "${RED}✗${NC} $tool not installed, the git hooks cannot scan for secrets" >&2
+            exit 1
+        fi
+    done
+
+    # Skips hooks that are already in place
+    if ! (cd "$DOTFILES_DIR" && lefthook install >/dev/null); then
+        echo -e "${RED}✗${NC} lefthook install failed" >&2
+        exit 1
+    fi
+    echo -e "${GREEN}✓${NC} gitleaks scans every commit and push"
+    echo ""
+}
+
 # Resolve safe conflicts and abort on anything ambiguous, BEFORE any package gets stowed.
 # Single complete picture for the user instead of a half-applied bootstrap.
 check_all_conflicts() {
@@ -1149,6 +1208,7 @@ main() {
     # Run installation steps
     check_prerequisites
     install_applications
+    setup_secret_scan_hooks
     check_all_conflicts
     install_packages
     remove_broken_links
