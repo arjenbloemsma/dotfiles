@@ -17,7 +17,8 @@ into the package; restow refreshes them.
 - Omarchy: pacman installs the same host packages as Fedora Atomic.
   Omarchy's own desktop and dev tools stay as shipped; the `hypr` package
   adds vim-style (SUPER + H/J/K/L) window focus and natural touchpad
-  scrolling, and the `omarchy` package a Bloemium screensaver
+  scrolling, and the `omarchy` package a Bloemium screensaver and the
+  `apple-machine.bar` shell plugin (bar widgets flank the camera notch)
 
 Plain Fedora (non-Atomic) is not supported.
 
@@ -140,6 +141,12 @@ No host-level dev tooling needed beyond what bootstrap provisions.
 
 - Create `~/.config/shell/local.sh` for machine-specific env exports (sourced first by both shells)
 - Press `prefix + I` in tmux to install plugins
+- Add the GitHub key to push over SSH. `install.sh` creates a per-device
+  key `~/.ssh/id_ed25519_github` if missing and prints the public key. Add
+  it at <https://github.com/settings/keys>, then re-run `./install.sh`:
+  origin switches to SSH once GitHub accepts the key. Until then origin
+  stays on HTTPS, which `bootstrap.sh` uses for the first clone. The key is
+  set through this clone's own `core.sshCommand`, no global git or ssh config
 
 ### Manage Packages
 
@@ -167,4 +174,5 @@ by `install.sh`.
 - **Lid close** (Omarchy laptops): `install.sh` runs `scripts/setup-lid-hibernate.sh` so a closed lid suspends and then hibernates after 10 minutes. Skipped on machines without a lid or without hibernation. Idempotent.
 - **Low battery** (Linux laptops): `install.sh` runs `scripts/setup-low-battery-poweroff.sh` so the machine warns at 20%, goes critical at 10% and powers off at 5%. UPower's stock policy acts at 2% and, without hibernation, ends in a suspend that the battery cannot outlast. Skipped on machines without a battery or UPower. Idempotent.
 - **Secrets**: git name and email live in `~/.config/git/config.local` (not tracked). `install.sh` checks them against the Vaultwarden item `git-identity` and sets them when they differ
+- **Secret scan**: every commit and push is scanned for secrets by gitleaks, run from the git hooks by lefthook (`lefthook.yml`, `.gitleaks.toml`). `install.sh` installs both tools (brew, or release binaries in `~/.local/bin` on Omarchy and Fedora Atomic) and the git hooks, and stops if a tool is missing. A hook that cannot run fails the commit, so nothing goes unscanned.
 - **Tmux plugins**: Managed by TPM, not tracked in git
