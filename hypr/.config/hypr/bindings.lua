@@ -10,3 +10,12 @@ o.rebind("SUPER + L", "Focus on right window", hl.dsp.focus({ direction = "r" })
 o.bind("SUPER + SHIFT + J", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + SHIFT + K", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + SHIFT + L", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+
+-- Email, new email and calendar open Outlook instead of Hey.
+o.rebind("SUPER + SHIFT + E", "Email", { webapp = "https://outlook.cloud.microsoft/mail" })
+o.rebind("SUPER + SHIFT + ALT + E", "New email", { webapp = "https://outlook.cloud.microsoft/mail/deeplink/compose" })
+o.rebind("SUPER + SHIFT + C", "Calendar", { webapp = "https://outlook.cloud.microsoft/calendar" })
+
+-- Ohayo time tracker panel (the ohayo.panel shell plugin).
+o.bind("SUPER + CTRL + Y", "Ohayo", "omarchy-shell ohayo toggle")
+o.bind("SUPER + CTRL + G", "Korean", "omarchy-shell korean toggle")
