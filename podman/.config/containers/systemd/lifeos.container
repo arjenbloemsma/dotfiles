@@ -23,6 +23,11 @@ TimeoutStartSec=300
 # reached before Wi-Fi is up; pasta then copies virbr0 (libvirt bridge) as the
 # container's interface and the container comes up with no route out.
 ExecStartPre=/bin/sh -c 'until ip route show default | grep -q .; do sleep 1; done'
+# The keys that may log in to the pod live in ~/lifeos-pod/authorized_keys on
+# the host, outside this repo. The secret is rebuilt from that file at every
+# start, so a new machine is added by editing the file. The leading '-' keeps
+# the pod starting with the existing secret when the rebuild fails.
+ExecStartPre=-/usr/bin/podman secret create --replace lifeos-authorized-keys %h/lifeos-pod/authorized_keys
 
 [Install]
 WantedBy=default.target
