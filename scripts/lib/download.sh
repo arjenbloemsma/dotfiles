@@ -12,7 +12,8 @@ download_binary() {
 
 # Download a zip and extract a single executable entry into a directory, then
 # make it executable. For tools shipped as zips rather than raw binaries.
-# Creates the directory if missing.
+# The entry may sit in a folder inside the zip; the file lands directly in the
+# directory. Creates the directory if missing.
 download_zipped_binary() {
     local url="$1"
     local entry="$2"
@@ -21,8 +22,8 @@ download_zipped_binary() {
     local tmp
     tmp="$(mktemp -d)"
     curl -fL --progress-bar -o "$tmp/pkg.zip" "$url"
-    unzip -oq "$tmp/pkg.zip" "$entry" -d "$dest_dir"
-    chmod +x "$dest_dir/$entry"
+    unzip -ojq "$tmp/pkg.zip" "$entry" -d "$dest_dir"
+    chmod +x "$dest_dir/${entry##*/}"
     rm -rf "$tmp"
 }
 

@@ -19,3 +19,13 @@ detect_os() {
         echo "unknown"
     fi
 }
+
+# Succeeds inside a container (docker or podman).
+# CONTAINER_MARKERS only exists so a test can point it at fakes.
+in_container() {
+    local marker
+    for marker in ${CONTAINER_MARKERS:-/.dockerenv /run/.containerenv}; do
+        [[ -f "$marker" ]] && return 0
+    done
+    return 1
+}

@@ -4,6 +4,9 @@
 # Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
+# PATH entries for every shell, so ssh commands find them too
+[[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/path.sh" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/path.sh"
+
 # Nothing to do for non-interactive shells (ssh commands, scripts)
 [[ $- != *i* ]] && return
 

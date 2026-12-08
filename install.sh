@@ -27,9 +27,13 @@ VERBOSE=false
 # The GitHub repo this clone comes from, as owner/name
 DOTFILES_GITHUB_REPO="arjenbloemsma/dotfiles"
 
+# The bun version every host runs. Change it here only.
+BUN_VERSION="1.4.5"
+
 source "$DOTFILES_DIR/scripts/lib/stow-packages.sh"
 source "$DOTFILES_DIR/scripts/lib/download.sh"
 source "$DOTFILES_DIR/scripts/lib/os.sh"
+source "$DOTFILES_DIR/scripts/lib/bun.sh"
 
 # CLI tools to install via brew (cross-platform)
 INSTALL=(
@@ -442,7 +446,7 @@ install_applications() {
     fi
 
     # Skip fonts and GUI apps in containers
-    if [[ -f /.dockerenv ]] || [[ -f /run/.containerenv ]]; then
+    if in_container; then
         echo -e "${YELLOW}⚠${NC} Container detected, skipping fonts and GUI apps"
     else
         # Install Nerd Fonts (macOS only — the Linux shell + tmux setup uses a
@@ -1279,6 +1283,7 @@ main() {
     # Run installation steps
     check_prerequisites
     install_applications
+    install_bun
     setup_secret_scan_hooks
     check_all_conflicts
     install_packages
