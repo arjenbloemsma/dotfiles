@@ -11,11 +11,12 @@ o.bind("SUPER + SHIFT + J", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + SHIFT + K", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + SHIFT + L", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 
--- Email, new email and calendar open Outlook instead of Hey, in the
--- personal (Default) Brave profile.
+-- Email, new email and calendar open Outlook instead of Hey, and Teams
+-- has its own key. All open in the personal (Default) Brave profile.
 o.rebind("SUPER + SHIFT + E", "Email", "omarchy-launch-webapp 'https://outlook.cloud.microsoft/mail' --profile-directory=Default")
 o.rebind("SUPER + SHIFT + ALT + E", "New email", "omarchy-launch-webapp 'https://outlook.cloud.microsoft/mail/deeplink/compose' --profile-directory=Default")
 o.rebind("SUPER + SHIFT + C", "Calendar", "omarchy-launch-webapp 'https://outlook.cloud.microsoft/calendar' --profile-directory=Default")
+o.bind("SUPER + SHIFT + ALT + T", "Teams", "omarchy-launch-webapp 'https://teams.cloud.microsoft' --profile-directory=Default")
 
 -- Ohayo time tracker panel (the ohayo.panel shell plugin).
 o.bind("SUPER + CTRL + Y", "Ohayo", "omarchy-shell ohayo toggle")
