@@ -11,11 +11,26 @@ o.bind("SUPER + SHIFT + J", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + SHIFT + K", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + SHIFT + L", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 
--- Email, new email and calendar open Outlook instead of Hey.
-o.rebind("SUPER + SHIFT + E", "Email", { webapp = "https://outlook.cloud.microsoft/mail" })
-o.rebind("SUPER + SHIFT + ALT + E", "New email", { webapp = "https://outlook.cloud.microsoft/mail/deeplink/compose" })
-o.rebind("SUPER + SHIFT + C", "Calendar", { webapp = "https://outlook.cloud.microsoft/calendar" })
+-- Email, new email and calendar open Outlook instead of Hey, in the
+-- personal (Default) Brave profile.
+o.rebind("SUPER + SHIFT + E", "Email", "omarchy-launch-webapp 'https://outlook.cloud.microsoft/mail' --profile-directory=Default")
+o.rebind("SUPER + SHIFT + ALT + E", "New email", "omarchy-launch-webapp 'https://outlook.cloud.microsoft/mail/deeplink/compose' --profile-directory=Default")
+o.rebind("SUPER + SHIFT + C", "Calendar", "omarchy-launch-webapp 'https://outlook.cloud.microsoft/calendar' --profile-directory=Default")
 
 -- Ohayo time tracker panel (the ohayo.panel shell plugin).
 o.bind("SUPER + CTRL + Y", "Ohayo", "omarchy-shell ohayo toggle")
 o.bind("SUPER + CTRL + G", "Korean", "omarchy-shell korean toggle")
+
+-- Free the keys of apps that bootstrap.sh removes (OMARCHY_REMOVE and
+-- OMARCHY_REMOVE_WEBAPPS). Keep this list in step with those.
+hl.unbind("SUPER + SHIFT + O") -- Obsidian
+hl.unbind("SUPER + SHIFT + S") -- Google Maps
+hl.unbind("SUPER + SHIFT + X") -- X
+hl.unbind("SUPER + SHIFT + ALT + X") -- X Post
+hl.unbind("SUPER + SHIFT + ALT + G") -- WhatsApp
+hl.unbind("SUPER + SHIFT + CTRL + G") -- Google Messages
+
+-- Proton Mail and a new Proton message, in the personal (Default) Brave profile.
+-- SUPER + SHIFT + P was Google Photos.
+o.rebind("SUPER + SHIFT + P", "Proton Mail", "omarchy-launch-webapp 'https://mail.proton.me/' --profile-directory=Default")
+o.bind("SUPER + SHIFT + ALT + P", "New Proton email", "omarchy-launch-webapp 'https://mail.proton.me/inbox/#mailto=mailto:' --profile-directory=Default")
