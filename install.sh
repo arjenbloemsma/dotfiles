@@ -1139,6 +1139,23 @@ install_packages() {
     echo ""
 }
 
+# Install the optional private dotfiles, a second repo that holds what must
+# stay out of this public one. It brings its own install.sh and is cloned by
+# hand with the machine's own key.
+install_private_dotfiles() {
+    local private_dir="${DOTFILES_PRIVATE_DIR:-$HOME/dev/dotfiles-private}"
+    if [[ ! -x "$private_dir/install.sh" ]]; then
+        echo -e "${YELLOW}⚠${NC} No private dotfiles at ${private_dir/#"$HOME"/"~"}, skipping"
+        echo ""
+        return
+    fi
+    echo "Installing private dotfiles..."
+    local -a args=()
+    [[ "$DRY_RUN" == true ]] && args+=(--dry-run)
+    "$private_dir/install.sh" ${args[@]+"${args[@]}"}
+    echo ""
+}
+
 # Remove links into the dotfiles whose target was deleted from the repo.
 # Stow does not clean these up on restow.
 remove_broken_links() {
@@ -1287,6 +1304,7 @@ main() {
     setup_secret_scan_hooks
     check_all_conflicts
     install_packages
+    install_private_dotfiles
     remove_broken_links
     setup_rbw_config
     setup_network_access
