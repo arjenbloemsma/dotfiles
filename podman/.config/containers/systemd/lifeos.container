@@ -2,6 +2,9 @@
 Description=LifeOS DA (Akira) on fuji
 After=network-online.target
 Wants=network-online.target
+# This file is installed on every host. Only a host that holds the pod's
+# home folder runs it; the others skip the unit.
+ConditionPathExists=%h/lifeos-pod/home
 
 [Container]
 Image=localhost/lifeos-pod:1
