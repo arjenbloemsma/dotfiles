@@ -3398,7 +3398,9 @@ Item {
       property var heldTarget: null
       property real pressedX: 0
       property real pressedY: 0
-      readonly property bool canReorder: root.shell && typeof root.shell.mutateShellConfig === "function"
+      // Off: dragging a widget neither reorders it nor pulls it off the bar.
+      // A slipped click used to delete widgets from shell.json that way.
+      readonly property bool canReorder: false
       readonly property real dragThreshold: Style.space(4)
 
       anchors.fill: parent
